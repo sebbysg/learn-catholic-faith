@@ -1,0 +1,70 @@
+---
+import { cardsForDeck, type Flashcard } from '../data/flashcards';
+
+interface Props {
+	deck: Flashcard['deck'];
+}
+
+const { deck } = Astro.props;
+const cards = cardsForDeck(deck);
+const locale = Astro.locals.starlightRoute.locale;
+const isZh = locale === 'zh-cn' || locale === 'zh-CN';
+const payload = JSON.stringify(
+	cards.map((card) => ({
+		id: card.id,
+		front: isZh ? card.front.zh : card.front.en,
+		back: isZh ? card.back.zh : card.back.en,
+	})),
+);
+---
+
+<section class="flashcard-deck" data-flashcards>
+	<div class="flashcard-toolbar">
+		<button type="button" data-prev>{isZh ? '上一张' : 'Previous'}</button>
+		<button type="button" data-flip>{isZh ? '翻面' : 'Flip'}</button>
+		<button type="button" data-next>{isZh ? '下一张' : 'Next'}</button>
+		<span data-status></span>
+	</div>
+	<div class="flashcard">
+		<p data-front></p>
+		<p class="flashcard-back" data-back hidden></p>
+	</div>
+	<script type="application/json" data-flashcard-data set:html={payload} />
+</section>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>('[data-flashcards]')) {
+		const dataNode = root.querySelector('[data-flashcard-data]');
+		const cards = JSON.parse(dataNode?.textContent || '[]') as { front: string; back: string }[];
+		let index = 0;
+		let flipped = false;
+		const front = root.querySelector<HTMLElement>('[data-front]');
+		const back = root.querySelector<HTMLElement>('[data-back]');
+		const status = root.querySelector<HTMLElement>('[data-status]');
+
+		const render = () => {
+			const card = cards[index];
+			if (!card || !front || !back || !status) return;
+			front.textContent = card.front;
+			back.textContent = card.back;
+			back.hidden = !flipped;
+			status.textContent = `${index + 1} / ${cards.length}`;
+		};
+
+		root.querySelector('[data-flip]')?.addEventListener('click', () => {
+			flipped = !flipped;
+			render();
+		});
+		root.querySelector('[data-next]')?.addEventListener('click', () => {
+			index = (index + 1) % cards.length;
+			flipped = false;
+			render();
+		});
+		root.querySelector('[data-prev]')?.addEventListener('click', () => {
+			index = (index - 1 + cards.length) % cards.length;
+			flipped = false;
+			render();
+		});
+		render();
+	}
+</script>

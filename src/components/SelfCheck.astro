@@ -1,0 +1,107 @@
+---
+import { selfCheckById } from '../data/quizzes';
+
+interface Props {
+	id: string;
+}
+
+const { id } = Astro.props;
+const quiz = selfCheckById(id);
+const locale = Astro.locals.starlightRoute.locale;
+const isZh = locale === 'zh-cn' || locale === 'zh-CN';
+
+if (!quiz) {
+	throw new Error(`Unknown self-check: ${id}`);
+}
+
+const payload = JSON.stringify({
+	questions: quiz.questions.map((question) => ({
+		id: question.id,
+		prompt: isZh ? question.prompt.zh : question.prompt.en,
+		answer: question.answer,
+		choices: question.choices.map((choice) => ({
+			id: choice.id,
+			text: isZh ? choice.text.zh : choice.text.en,
+			note: isZh ? choice.note.zh : choice.note.en,
+		})),
+	})),
+	labels: {
+		check: isZh ? '看看这个想法' : 'See a note',
+		next: isZh ? '下一题' : 'Next',
+		done: isZh
+			? '核对结束。这不是考试，只是帮助你回想刚才读过的内容。'
+			: 'That is the end of the self-check. There is no grade — only a chance to recall what you read.',
+	},
+});
+---
+
+<section class="self-check" data-self-check>
+	<h2>{isZh ? quiz.title.zh : quiz.title.en}</h2>
+	<p>
+		{
+			isZh
+				? '三到五道温和的问题，没有分数。先自己想一想，再看提示。'
+				: 'Three to five gentle questions, with no grades. Think first, then read the note.'
+		}
+	</p>
+	<div data-self-check-body></div>
+	<script type="application/json" data-self-check-data set:html={payload} />
+</section>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>('[data-self-check]')) {
+		const data = JSON.parse(root.querySelector('[data-self-check-data]')?.textContent || '{}');
+		const body = root.querySelector('[data-self-check-body]');
+		if (!body) continue;
+		let index = 0;
+
+		const render = () => {
+			body.replaceChildren();
+			if (index >= data.questions.length) {
+				const done = document.createElement('p');
+				done.textContent = data.labels.done;
+				body.append(done);
+				return;
+			}
+			const question = data.questions[index];
+			const prompt = document.createElement('p');
+			prompt.textContent = `${index + 1}. ${question.prompt}`;
+			body.append(prompt);
+			const form = document.createElement('form');
+			for (const choice of question.choices) {
+				const label = document.createElement('label');
+				label.style.display = 'block';
+				const input = document.createElement('input');
+				input.type = 'radio';
+				input.name = question.id;
+				input.value = choice.id;
+				input.required = true;
+				label.append(input, document.createTextNode(` ${choice.text}`));
+				form.append(label);
+			}
+			const button = document.createElement('button');
+			button.type = 'submit';
+			button.textContent = data.labels.check;
+			form.append(button);
+			form.addEventListener('submit', (event) => {
+				event.preventDefault();
+				const chosen = new FormData(form).get(question.id);
+				const picked = question.choices.find((choice: { id: string }) => choice.id === chosen);
+				const note = document.createElement('p');
+				note.textContent = picked?.note ?? '';
+				const next = document.createElement('button');
+				next.type = 'button';
+				next.textContent = data.labels.next;
+				next.addEventListener('click', () => {
+					index += 1;
+					render();
+				});
+				form.append(note, next);
+				button.disabled = true;
+			});
+			body.append(form);
+		};
+
+		render();
+	}
+</script>

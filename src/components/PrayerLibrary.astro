@@ -1,0 +1,32 @@
+---
+import { libraryPrayerIds, prayerById } from '../data/prayers';
+
+const locale = Astro.locals.starlightRoute.locale;
+const isZh = locale === 'zh-cn' || locale === 'zh-CN';
+const prefix = isZh ? '/zh-cn/' : '/';
+---
+
+<ul>
+	{
+		libraryPrayerIds.map((id) => {
+			const prayer = prayerById(id);
+			if (!prayer) return null;
+			return (
+				<li>
+					<a href={`${prefix}${prayer.slug}/`}>
+						{isZh ? prayer.title.zh : prayer.title.en}
+					</a>
+					{' — '}
+					{isZh ? prayer.summary.zh : prayer.summary.en}
+				</li>
+			);
+		})
+	}
+	<li>
+		<a href={`${prefix}prayers/guardian-angel/`}>
+			{isZh ? '护守天神经' : 'Guardian Angel'}
+		</a>
+		{' — '}
+		{isZh ? '许多家庭会教小孩子念的短祷。' : 'A short prayer many families teach young children.'}
+	</li>
+</ul>

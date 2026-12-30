@@ -1,0 +1,23 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+
+const locale = Astro.locals.starlightRoute.locale;
+const isZh = locale === 'zh-cn' || locale === 'zh-CN';
+---
+
+<p class="site-disclaimer">
+	{
+		isZh
+			? '本站是独立的学习资源，与新加坡总教区没有隶属关系，也未获其认可。请向你的堂区查询本地习惯与安排。'
+			: 'This is an independent learning resource. It is not affiliated with or approved by the Archdiocese of Singapore. Please consult your parish.'
+	}
+</p>
+<Default />
+
+<style>
+	.site-disclaimer {
+		margin: 2rem 0 0;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+</style>
