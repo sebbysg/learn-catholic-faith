@@ -1,0 +1,122 @@
+---
+import { prayerById } from '../data/prayers';
+
+interface Props {
+	id: string;
+}
+
+const { id } = Astro.props;
+const prayer = prayerById(id);
+const locale = Astro.locals.starlightRoute.locale;
+const isZh = locale === 'zh-cn' || locale === 'zh-CN';
+
+if (!prayer) {
+	throw new Error(`Unknown prayer: ${id}`);
+}
+---
+
+<section class="prayer-block" data-prayer-root>
+	<p class="verify-banner">
+		{
+			isZh
+				? '中文与拼音：仍需核对（needs verification）。用词按通用天主教习惯选定，请以堂区祈祷手册为准。'
+				: 'Chinese and pinyin: needs verification. The wording follows standard Chinese Catholic usage; a parish prayer book remains the local check.'
+		}
+	</p>
+	<div class="prayer-toolbar">
+		<fieldset>
+			<legend>{isZh ? '显示方式' : 'Show'}</legend>
+			<label><input type="radio" name={`mode-${id}`} value="en" /> {isZh ? '英文' : 'English'}</label>
+			<label><input type="radio" name={`mode-${id}`} value="zh" /> {isZh ? '中文' : 'Chinese'}</label>
+			<label>
+				<input type="radio" name={`mode-${id}`} value="zh-pinyin" />
+				{isZh ? '中文加拼音' : 'Chinese with pinyin'}
+			</label>
+			<label>
+				<input type="radio" name={`mode-${id}`} value="side" checked />
+				{isZh ? '中英对照' : 'Side by side'}
+			</label>
+		</fieldset>
+		<label>
+			<input type="checkbox" data-large-toggle />
+			{isZh ? '较大字体' : 'Larger text'}
+		</label>
+	</div>
+	<div class="prayer-display" data-prayer-display data-mode="side">
+		<div class="prayer-view" data-view="en" hidden>
+			{prayer.lines.map((line) => <p class="prayer-line">{line.en}</p>)}
+		</div>
+		<div class="prayer-view" data-view="zh" hidden>
+			{prayer.lines.map((line) => <p class="prayer-line">{line.zh}</p>)}
+		</div>
+		<div class="prayer-view" data-view="zh-pinyin" hidden>
+			{
+				prayer.lines.map((line) => (
+					<p class="prayer-line">
+						{line.zh}
+						<span class="prayer-pinyin">{line.pinyin}</span>
+					</p>
+				))
+			}
+		</div>
+		<div class="prayer-view prayer-side" data-view="side">
+			<div class="prayer-col">
+				<strong>{isZh ? '英文' : 'English'}</strong>
+				{prayer.lines.map((line) => <p class="prayer-line">{line.en}</p>)}
+			</div>
+			<div class="prayer-col">
+				<strong>{isZh ? '中文' : 'Chinese'}</strong>
+				{
+					prayer.lines.map((line) => (
+						<p class="prayer-line">
+							{line.zh}
+							<span class="prayer-pinyin">{line.pinyin}</span>
+						</p>
+					))
+				}
+			</div>
+		</div>
+	</div>
+	<p class="page-meta">
+		{isZh ? '英文来源：' : 'English source: '}
+		{prayer.englishSource}
+	</p>
+	<p class="page-meta">
+		{isZh ? '中文来源：' : 'Chinese source: '}
+		{prayer.chineseSource}
+	</p>
+</section>
+
+<script>
+	const MODE_KEY = 'learn-catholic-faith:prayer-mode';
+	const LARGE_KEY = 'learn-catholic-faith:prayer-large';
+
+	function apply(root: HTMLElement) {
+		const display = root.querySelector<HTMLElement>('[data-prayer-display]');
+		if (!display) return;
+		const mode = localStorage.getItem(MODE_KEY) || 'side';
+		const large = localStorage.getItem(LARGE_KEY) === 'true';
+		display.dataset.mode = mode;
+		display.dataset.large = String(large);
+		for (const view of display.querySelectorAll<HTMLElement>('[data-view]')) {
+			view.hidden = view.dataset.view !== mode;
+		}
+		const radio = root.querySelector<HTMLInputElement>(`input[type="radio"][value="${mode}"]`);
+		if (radio) radio.checked = true;
+		const largeToggle = root.querySelector<HTMLInputElement>('[data-large-toggle]');
+		if (largeToggle) largeToggle.checked = large;
+	}
+
+	for (const root of document.querySelectorAll<HTMLElement>('[data-prayer-root]')) {
+		apply(root);
+		root.addEventListener('change', (event) => {
+			const target = event.target;
+			if (!(target instanceof HTMLInputElement)) return;
+			if (target.type === 'radio') localStorage.setItem(MODE_KEY, target.value);
+			if (target.matches('[data-large-toggle]')) {
+				localStorage.setItem(LARGE_KEY, String(target.checked));
+			}
+			apply(root);
+		});
+	}
+</script>

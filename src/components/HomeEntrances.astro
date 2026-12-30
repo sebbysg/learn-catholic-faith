@@ -1,0 +1,51 @@
+---
+const locale = Astro.locals.starlightRoute.locale;
+const isZh = locale === 'zh-cn' || locale === 'zh-CN';
+const prefix = isZh ? '/zh-cn' : '';
+---
+
+<div class="home-hero">
+	<p>
+		{
+			isZh
+				? '这里是一个安静学习、祈祷和提问的地方。请从今天适合你的那条路开始。这些页面仍是草稿，用语尽量平实，并愿意陪伴堂区生活，而不是取代它。'
+				: 'This is a quiet place to learn, pray, and ask questions. Start with the path that fits you today. The pages are drafts, written in plain language, and meant to sit beside parish life rather than replace it.'
+		}
+	</p>
+</div>
+
+<div class="home-entrances">
+	<a class="home-card" href={`${prefix}/exploring/start-here/`}>
+		<h2>{isZh ? '探索信仰' : 'Exploring the faith'}</h2>
+		<p>
+			{
+				isZh
+					? '为初识天主教、重新接触信仰，或只是好奇的人预备的慕道式旅程。你可以按自己的节奏阅读，现在不必做任何决定。'
+					: 'An OCIA-style journey for people who are new to the Catholic faith, returning to it, or simply curious. You can read at your own pace. There is no obligation to decide anything yet.'
+			}
+		</p>
+	</a>
+	<a class="home-card" href={`${prefix}/parents/first-teachers/`}>
+		<h2>{isZh ? '父母与家庭' : 'Parents and families'}</h2>
+		<p>
+			{
+				isZh
+					? '帮助父母把信仰传给年幼的孩子：短祷、用孩子听得懂的话解说弥撒，以及温和的家中建议。'
+					: 'Help for passing the faith on to young children: short prayers, Mass explained simply, and gentle ideas for home.'
+			}
+		</p>
+	</a>
+</div>
+
+<div class="home-prayers">
+	<a class="home-card" href={`${prefix}/prayers/`}>
+		<h2>{isZh ? '祷文' : 'Prayers'}</h2>
+		<p>
+			{
+				isZh
+					? '共用祷文库，提供英文、简体中文和拼音，并附简单的闪卡。'
+					: 'A shared library of everyday Catholic prayers in English, 简体中文, and pinyin, with a simple flashcard deck.'
+			}
+		</p>
+	</a>
+</div>

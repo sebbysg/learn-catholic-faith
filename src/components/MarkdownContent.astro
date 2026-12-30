@@ -1,0 +1,56 @@
+---
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+
+const route = Astro.locals.starlightRoute;
+const data = route.entry.data;
+const locale = route.locale;
+const isZh = locale === 'zh-cn' || locale === 'zh-CN';
+const audienceLabel = {
+	exploring: isZh ? '探索信仰' : 'Exploring the faith',
+	parents: isZh ? '父母与家庭' : 'Parents and families',
+	shared: isZh ? '共用' : 'Shared',
+	all: isZh ? '所有读者' : 'All readers',
+};
+---
+
+{
+	data.reviewStatus === 'draft' && (
+		<p class="draft-banner">
+			{isZh ? '草稿：内容仍待审阅。' : 'Draft: this page is still awaiting review.'}
+		</p>
+	)
+}
+{
+	(data.audience || data.ageRange) && (
+		<p class="page-meta">
+			{data.audience && (
+				<span>
+					{isZh ? '对象：' : 'Audience: '}
+					{audienceLabel[data.audience] ?? data.audience}
+				</span>
+			)}
+			{data.audience && data.ageRange && <span> · </span>}
+			{data.ageRange && (
+				<span>
+					{isZh ? '年龄：' : 'Age range: '}
+					{data.ageRange}
+				</span>
+			)}
+		</p>
+	)
+}
+<Default>
+	<slot />
+</Default>
+{
+	data.references && data.references.length > 0 && (
+		<section>
+			<h2>{isZh ? '参考' : 'References'}</h2>
+			<ul>
+				{data.references.map((item) => (
+					<li>{item}</li>
+				))}
+			</ul>
+		</section>
+	)
+}
