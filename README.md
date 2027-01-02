@@ -1,8 +1,8 @@
 # Learn the Catholic Faith
 
-A private draft learning site for exploring the Catholic faith and for parents passing the faith on to young children. It includes a bilingual prayer library.
+A learning site for exploring the Catholic faith and for parents passing the faith on to young children. It includes a bilingual prayer library.
 
-This repository stays private until the content is approved. Do not deploy, publish, or enable GitHub Pages from this milestone.
+This repository is public for review. Feedback is welcome. The content is still being reviewed and approved, and it is not final. Do not deploy, publish, or enable GitHub Pages from this milestone.
 
 ## Run locally
 
